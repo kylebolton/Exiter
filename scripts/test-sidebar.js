@@ -86,9 +86,9 @@ app.whenReady().then(async () => {
     <button aria-label="Manage timelines">+</button>
   </div><div id="live-spaces"><div class="group/carousel"><div><div role="list"><div role="listitem"><a href="/i/spaces/banner/peek">A listener is speaking</a></div></div></div></div></div>
   </header><div><textarea aria-label="What's happening?" aria-multiline="true" aria-autocomplete="list"></textarea></div>
-  <section aria-labelledby="timeline-title"><h2 id="timeline-title">Your Home Timeline</h2><div><div><div id="urt:home:for-you"><div><button id="show-new"><div class="text-brand">Show 35 posts</div></button></div><ul>
+  <section aria-labelledby="timeline-title"><h2 id="timeline-title">Your Home Timeline</h2><div><div><div id="urt:home:for-you"><div><button id="show-new" style="display:flex;flex-direction:column"><svg aria-hidden="true"></svg><div class="text-brand">Show 35 posts</div></button></div><ul>
     <li><div role="link" data-href="/reader/status/1"><article><div class="@container/post-actions"><div class="x-middot-group"><a href="/reader"><span class="text-primary">Reader</span></a><svg aria-label="Verified account"><use href="#icon-verified-premium-color"/></svg><a class="text-secondary" href="/reader/status/1">5h</a></div><div></div></div>
-      <div lang="en"><span>An ordinary post that mentions <a href="/reader">Ad</a> and <a href="/i/spaces/post/peek">a Space</a>.</span></div><div role="group"><div data-engagement-action="like"><button class="x-engagement-button" aria-pressed="false"><span><span>${glyph}</span><span>3</span></span></button></div></div>
+      <div lang="en"><span>An ordinary post that mentions <a href="/reader">Ad</a> and <a href="/i/spaces/post/peek">a Space</a>.</span> <button style="display:block;font-size:12px">Show more</button></div><div role="group"><div data-engagement-action="like"><button class="x-engagement-button" aria-pressed="false"><span><span>${glyph}</span><span>3</span></span></button></div></div>
       <div role="link" data-href="/reader/status/3" data-slot="embedded-tweet-frame" style="border-radius:16px"><article><div class="whitespace-pre-wrap wrap-anywhere"><span>Quoted post without a language attribute.</span></div><div role="link" data-href="/reader/status/4"><div lang="en" class="text-subtext1 whitespace-pre-wrap">Compact quote preview</div></div><div class="overflow-hidden" style="border-radius:0"><div data-slot="xds-context-menu-trigger"><a data-engagement-action="media"><img src="${image}" alt="Quoted image"></a></div></div></article></div>
     </article></div></li>
     <li><div role="link" data-href="/reader/status/2"><article><div class="@container/post-actions"><div class="x-middot-group">Advertiser</div><div><a href="/reader">Ad</a></div></div><div lang="en">Promoted post</div></article></div></li>
@@ -520,10 +520,19 @@ app.whenReady().then(async () => {
       return { family: font.fontFamily.split(',')[0], fontLoaded: [...document.fonts].some(f => f.family === 'Exiter Geist' && f.status === 'loaded'),
         size: font.fontSize, leading: font.lineHeight, author: [author.fontSize, author.fontWeight], handle: style('.x-middot-group .text-secondary').fontSize,
         quoted: style('article article .whitespace-pre-wrap').fontSize, compactQuote: style('article article .text-subtext1').fontSize,
-        newPosts: [row.fontSize, row.color, ...glyphs('#show-new svg')], history: glyphs('nav a[href="/i/history"] svg'),
+        newPosts: [row.fontSize, row.color, ...glyphs('#show-new svg[data-exiter-showposts-arrow]')], history: glyphs('nav a[href="/i/history"] svg'),
         verified: glyphs('article svg[aria-label="Verified account"]'), nativeGlyphHidden: style('nav a[href="/i/history"] svg > use').display };
     })()`), { family: '"Exiter Geist"', fontLoaded: true, size: '17px', leading: '29.75px', author: ['12.88px', '600'], handle: '13px', quoted: '17px', compactQuote: '17px',
       newPosts: ['13px', 'rgb(161, 161, 170)', 'arrowUp'], history: ['bookmark', 'bookmark'], verified: ['badgeCheck'], nativeGlyphHidden: 'none' });
+    assert.deepEqual(await evaluate(`(() => {
+      const button = document.querySelector('#show-new');
+      const arrow = button.querySelector('[data-exiter-showposts-arrow]').getBoundingClientRect();
+      const label = button.querySelector('div').getBoundingClientRect();
+      const showMore = getComputedStyle(document.querySelector('article [lang] > button'));
+      return [getComputedStyle(button).flexDirection, Math.abs(arrow.y + arrow.height / 2 - label.y - label.height / 2) < 1,
+        arrow.right < label.left, getComputedStyle(button.querySelector('svg:not([data-exiter-showposts-arrow])')).display,
+        showMore.display, showMore.fontSize, showMore.borderTopWidth, getComputedStyle(button).borderTopWidth];
+    })()`), ['row', true, true, 'none', 'inline-block', '17px', '0px', '0px'], 'feed controls keep their alignment and type even when X applies different styles');
     assert.deepEqual(await evaluate(`['#live-spaces', 'article a[href="/i/spaces/post/peek"]'].map(s => getComputedStyle(document.querySelector(s)).display)`),
       ['none', 'inline'], 'hide the live Spaces strip and preserve links in posts');
     assert.deepEqual(await evaluate(`['[data-slot="embedded-tweet-frame"]', '[data-slot="embedded-tweet-frame"] .overflow-hidden'].map(s => getComputedStyle(document.querySelector(s)).borderRadius)`),

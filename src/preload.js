@@ -104,22 +104,22 @@ function swapIcon(svg, name, state) {
   glyph.innerHTML = ICONS[name];
 }
 
-function sweepIcons() {
+function sweepIcons(root = document) {
   for (const [sel, name, state] of ICON_MAP) {
-    document.querySelectorAll(sel).forEach((el) => {
+    root.querySelectorAll(sel).forEach((el) => {
       const key = name + (state ? '-' + state : '');
       // X renders overlapping inactive and active glyphs in the desktop rail.
       const icons = el.closest(RAIL) ? el.querySelectorAll('svg') : [el.querySelector('svg')];
       for (const svg of icons) {
-        if (svg && svg.getAttribute('data-exiter-icon') !== key) swapIcon(svg, name, state);
+        if (svg && (svg.getAttribute('data-exiter-icon') !== key || !svg.querySelector(':scope > [data-exiter-glyph]'))) swapIcon(svg, name, state);
       }
     });
   }
 }
 
 /* X's verified badge is an <svg data-testid="icon-verified"> itself (not a wrapper), so it needs its own sweep */
-function sweepBadges() {
-  document.querySelectorAll('svg:is([data-testid="icon-verified"], [aria-label="Verified account"]):not([data-exiter-icon])').forEach((svg) => swapIcon(svg, 'badgeCheck'));
+function sweepBadges(root = document) {
+  root.querySelectorAll('svg:is([data-testid="icon-verified"], [aria-label="Verified account"]):not([data-exiter-icon])').forEach((svg) => swapIcon(svg, 'badgeCheck'));
 }
 
 /* X removes the Post icon when its own navigation expands. Keep our rail's control present. */
@@ -204,10 +204,11 @@ function sweepMenuIcons() {
 /* ---------- Inline "Show N posts" control, including X's newer timeline ---------- */
 const SHOW_POSTS = /^Show \d+\+? (new )?posts?$/i;
 const SHOW_POSTS_CONTROL = '[data-exiter-showposts-button]';
+const OWNED_GLYPH = '[data-exiter-glyph], [data-exiter-added], [data-exiter-showposts-arrow], [data-exiter-refresh]';
 function tagShowPosts() {
   const controls = document.querySelectorAll(`
     [data-testid="cellInnerDiv"]:not(:has(article)) :is(button, [role="button"], a),
-    main [id^="urt:"] button:not(article *, [role="dialog"] *, [aria-label^="New posts are available"])
+    main [id^="urt:"] :is(button, [role="button"]):not(article *, [role="dialog"] *, [aria-label^="New posts are available"], [data-top-chrome-follow] *)
   `);
   for (const control of controls) {
     const showPosts = SHOW_POSTS.test(control.textContent.trim());
@@ -217,6 +218,7 @@ function tagShowPosts() {
     if (arrow) continue;
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     swapIcon(svg, 'arrowUp');
+    svg.setAttribute('focusable', 'false');
     svg.setAttribute('aria-hidden', 'true');
     svg.setAttribute('data-exiter-showposts-arrow', '');
     control.prepend(svg);
@@ -253,19 +255,22 @@ function releaseAutofocus() {
 }
 
 /* ---------- Quote cards: tag the wide rounded-border box so CSS can cap it with the media ---------- */
-function tagQuoteCards() {
-  document.querySelectorAll('article:not([data-exiter-q])').forEach((a) => {
+function tagQuoteCards(articles) {
+  // At narrow widths no descendant frame needs the legacy 640px cap.
+  if (innerWidth <= 640) return;
+  const wide = articles.filter(a => !a.hasAttribute('data-exiter-q') && a.getBoundingClientRect().width > 640);
+  for (const a of wide) {
     a.setAttribute('data-exiter-q', '1');
     for (const d of a.querySelectorAll('div')) {
       const cs = getComputedStyle(d);
       if (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopLeftRadius !== '0px' && d.offsetWidth > 640) d.setAttribute('data-exiter-cap', '1');
     }
-  });
+  }
 }
 
 /* Quoted posts: the bordered link box that holds a second User-Name inside an article. Tagged once so cards.css can restyle it at any width. */
-function tagQuotedPosts() {
-  document.querySelectorAll('article div[role="link"]:not([data-exiter-quote]):not([data-exiter-qn])').forEach((d) => {
+function tagQuotedPosts(root = document) {
+  root.querySelectorAll('article div[role="link"]:not([data-exiter-quote]):not([data-exiter-qn])').forEach((d) => {
     if (!d.querySelector('[data-testid="User-Name"]')) return; // contents may not have rendered yet: re-check on a later sweep
     const cs = getComputedStyle(d);
     if (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopLeftRadius !== '0px') d.setAttribute('data-exiter-quote', '1');
@@ -314,19 +319,20 @@ let enabled = true;  // promoted-post hiding, driven by settings.hideAds
 const AD_LABELS = new Set(['Ad', 'Promoted']);
 const isAdLabel = (t) => AD_LABELS.has(t) || t.startsWith('Promoted by');
 
-function sweepAds() {
+const LEGACY_AD_CELL = '[data-testid="cellInnerDiv"]';
+const POST_ROW = '[role="link"][data-href]:has(> article)';
+function sweepAds(root = document) {
   if (!enabled) return;
-  document.querySelectorAll('[data-testid="cellInnerDiv"]:not([data-exiter-checked])').forEach((cell) => {
+  const cells = root === document ? root.querySelectorAll(`${LEGACY_AD_CELL}:not([data-exiter-checked])`) : [root.closest(LEGACY_AD_CELL)].filter(Boolean);
+  for (const cell of cells) {
     cell.setAttribute('data-exiter-checked', '1');
-    for (const s of cell.querySelectorAll('span')) {
-      if (s.children.length === 0 && isAdLabel(s.textContent.trim())) {
-        cell.setAttribute('data-exiter-ad', '1');
-        break;
-      }
-    }
-  });
+    const promoted = [...cell.querySelectorAll('span')].some(s => s.children.length === 0 && isAdLabel(s.textContent.trim()));
+    if (promoted) cell.setAttribute('data-exiter-ad', '1');
+    else cell.removeAttribute('data-exiter-ad');
+  }
   // The new timeline puts its ad label beside the byline inside the clickable post row.
-  for (const row of document.querySelectorAll('[role="link"][data-href]:has(> article)')) {
+  const rows = root === document ? root.querySelectorAll(POST_ROW) : [root.closest(POST_ROW), ...root.querySelectorAll(POST_ROW)].filter(Boolean);
+  for (const row of rows) {
     const labels = row.querySelectorAll('article [class~="@container/post-actions"] > .x-middot-group + div > a');
     if ([...labels].some(label => isAdLabel(label.textContent.trim()))) row.setAttribute('data-exiter-ad', '1');
     else row.removeAttribute('data-exiter-ad');
@@ -402,6 +408,8 @@ function scheduleUnread() {
 }
 
 let queued = false;
+let refreshPage = false;
+const changedPosts = new Set();
 let chatSkinTimer;
 let chatCss;
 function styleChat(retries = 50) {
@@ -421,20 +429,49 @@ function styleChat(retries = 50) {
   }
 }
 
-function schedule() {
+function schedule(records) {
+  if (!Array.isArray(records) || location.href !== lastHref) refreshPage = true;
+  else if (!refreshPage) {
+    for (const record of records) {
+      const target = record.target instanceof Element ? record.target : record.target.parentElement;
+      if (!target?.isConnected || target.closest(OWNED_GLYPH)) continue;
+      if (record.type === 'childList' && !record.removedNodes.length &&
+          [...record.addedNodes].every(node => node instanceof Element && node.matches(OWNED_GLYPH))) continue;
+      const post = target.closest('article:not(article article)');
+      if (post && !target.closest('[role="dialog"]')) changedPosts.add(post);
+      else { refreshPage = true; break; }
+    }
+  }
+  if (!refreshPage && !changedPosts.size) return;
   if (queued) return;
   queued = true;
   requestAnimationFrame(() => {
     queued = false;
+    const full = refreshPage || location.href !== lastHref;
+    const posts = [...changedPosts].filter(post => post.isConnected);
+    const articles = full ? [...document.querySelectorAll('article')] : posts.flatMap(post => [post, ...post.querySelectorAll('article')]);
+    refreshPage = false;
+    changedPosts.clear();
     trackRoute();
-    styleChat();
-    syncWorkspace();
     syncTimelineLoading();
     restoreReadingPosition();
     warmGallery();
-    tagMediaViewer(); tagProfileHeader(); tagProfilePreviews(); sweepAds(); sweepIcons(); markPostActionChanges(); sweepBadges(); ensurePostIcon(); sweepMenuIcons(); tagShowPosts(); tagComposerInput(); ensureRefreshButton(); releaseAutofocus(); tagQuoteCards(); tagQuotedPosts(); tagPills(); tickPill();
-    // Throttle rather than continually postponing layout work while the timeline streams in.
-    if (uncapTimer === null) uncapTimer = setTimeout(() => { uncapTimer = null; uncapColumn(); }, 100);
+    if (full) {
+      styleChat(); syncWorkspace(); tagMediaViewer(); tagProfileHeader(); tagProfilePreviews();
+    }
+    for (const root of full ? [document] : posts) {
+      sweepAds(root);
+      sweepIcons(root);
+      sweepBadges(root);
+      tagQuotedPosts(root);
+    }
+    tagQuoteCards(articles);
+    markPostActionChanges(articles);
+    if (full) {
+      ensurePostIcon(); sweepMenuIcons(); tagShowPosts(); tagComposerInput(); ensureRefreshButton(); releaseAutofocus(); tagPills(); tickPill();
+      // Throttle layout work while the timeline streams in.
+      if (uncapTimer === null) uncapTimer = setTimeout(() => { uncapTimer = null; uncapColumn(); }, 100);
+    }
   });
 }
 
@@ -443,7 +480,7 @@ window.addEventListener('popstate', schedule);
 
 window.addEventListener('DOMContentLoaded', () => {
   new MutationObserver(schedule).observe(document.body, {
-    childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['data-testid', 'aria-selected', 'aria-pressed', 'aria-label', 'href'],
+    childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['data-testid', 'aria-selected', 'aria-pressed', 'aria-label', 'href', 'data-href'],
   });
   schedule();
   if (location.origin === 'https://x.com' && window === window.top) {
@@ -725,8 +762,9 @@ const POST_ACTIONS = [
   ['bookmark', 'removeBookmark', 'button:is([aria-label="Bookmark"], [aria-label="Remove bookmark" i])', '[aria-label="Remove bookmark" i]'],
   ['retweet', 'unretweet', '[data-engagement-action="retweet"] button', '[aria-pressed="true"]'],
 ];
-function markPostActionChanges() {
-  for (const article of document.querySelectorAll(`${PRIMARY} article`)) {
+function markPostActionChanges(articles) {
+  for (const article of articles) {
+    if (!article.closest(PRIMARY)) continue;
     const path = postPath(article);
     const before = postActions.get(article);
     const actions = POST_ACTIONS.map(([off, on, selector, active]) => {

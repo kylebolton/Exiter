@@ -120,19 +120,21 @@ button[aria-label^="New posts are available"]:focus-visible { outline: 2px solid
 
 /* ---------- Inline "Show N posts" button ---------- */
 [data-exiter-showposts-button] {
-  display: flex !important; align-items: center !important; justify-content: center !important; gap: 8px !important;
+  display: flex !important; flex-flow: row nowrap !important; align-items: center !important; justify-content: center !important; gap: 8px !important;
   width: 100% !important; min-height: 40px !important; box-sizing: border-box; cursor: pointer;
-  background: transparent !important; border-radius: var(--radius) !important;
-  transition: background-color var(--ex-dur-fast) var(--ex-ease), scale var(--ex-dur-fast) var(--ex-ease);
+  padding: 8px 12px !important; background: transparent !important; border: 0 !important; border-radius: 0 !important;
+  transition: background-color var(--ex-dur-fast) var(--ex-ease);
 }
 [data-exiter-showposts-button]:hover { background: var(--hover-tint) !important; }
-[data-exiter-showposts-button]:active { scale: 0.99; }
+[data-exiter-showposts-button]:active { background: var(--muted) !important; }
+[data-exiter-showposts-button]:focus-visible { outline: 2px solid var(--ring) !important; outline-offset: -2px; }
 [data-exiter-showposts-button], [data-exiter-showposts-button] :is(div, span) {
   color: var(--muted-foreground) !important; font-size: 13px !important; font-weight: 500 !important; line-height: 20px !important; font-variant-numeric: tabular-nums; text-decoration: none !important;
 }
 [data-exiter-showposts-button]:is(:hover, :focus-visible), [data-exiter-showposts-button]:is(:hover, :focus-visible) :is(div, span) { color: var(--foreground) !important; }
 [data-exiter-showposts-button] svg[data-exiter-showposts-arrow] { width: 16px !important; height: 16px !important; flex: none; }
-@media (prefers-reduced-motion: reduce) { [data-exiter-showposts-button] { transition: none !important; scale: none !important; } }
+[data-exiter-showposts-button] svg:not([data-exiter-showposts-arrow]) { display: none !important; }
+@media (prefers-reduced-motion: reduce) { [data-exiter-showposts-button] { transition: none !important; } }
 
 /* "Show N posts" pill with poster avatars: the stack is one centred 20px row, whatever offsets X gives its wrappers, and the label shares the centre line */
 button[aria-label^="New posts are available"] > div { align-items: center !important; }

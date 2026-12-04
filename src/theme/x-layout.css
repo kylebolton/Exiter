@@ -114,7 +114,18 @@ main [role="link"][data-href]:has(> article):hover { background: var(--hover-tin
   text-decoration-color: color-mix(in srgb, var(--foreground) 30%, transparent);
   text-underline-offset: 2px;
 }
-:where(html:has([data-rail-overflow])) main article :is(div[lang], div.whitespace-pre-wrap.wrap-anywhere) > button { color: var(--muted-foreground); text-decoration: underline; text-underline-offset: 2px; }
+:where(html:has([data-rail-overflow])) main article :is(div[lang], div.whitespace-pre-wrap.wrap-anywhere) > button {
+  display: inline-block !important;
+  appearance: none;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  font: inherit !important;
+  color: var(--muted-foreground) !important;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+:where(html:has([data-rail-overflow])) main article :is(div[lang], div.whitespace-pre-wrap.wrap-anywhere) > button:is(:hover, :focus-visible) { color: var(--foreground) !important; }
 main article .x-middot-group .text-primary,
 main [data-navigation-stop]:not([data-href]) > article a:not(article article *) > .text-body.text-primary.font-bold {
   font-size: 14px !important; font-weight: 600 !important; line-height: 20px !important;
@@ -176,7 +187,7 @@ button[aria-label^="Who can reply"]:has(svg[data-exiter-icon="lockOpen"]) {
   color: var(--muted-foreground) !important;
 }
 :is(main, [role="dialog"]) :is([data-truncated-item] > button, form:has(textarea[aria-autocomplete="list"][aria-multiline="true"]) button[aria-label]) svg[data-exiter-icon],
-button[aria-label^="Who can reply"] svg[data-exiter-icon="lockOpen"] { width: 16px !important; height: 16px !important; }
+button[aria-label^="Who can reply"] svg[data-exiter-icon="lockOpen"] { width: 16px !important; height: 16px !important; color: inherit !important; }
 :is(main, [role="dialog"]) :is([data-truncated-item] > button, form:has(textarea[aria-autocomplete="list"][aria-multiline="true"]) button[aria-label]):not(.bg-btn-primary):has(svg[data-exiter-icon]):is(:hover, :focus-visible) {
   background: var(--muted) !important;
   color: var(--foreground) !important;
