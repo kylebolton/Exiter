@@ -44,6 +44,6 @@ npx electron-builder "${targets[@]}" --publish never ${notarize_flag[@]+"${notar
 # The builder notarizes the .app; the dmg wrapper is signed, notarized and stapled here.
 if [[ "$notarize" == true && "${targets[*]}" != *dir* ]]; then
   version="$(node -p "require('./package.json').version")"
-  scripts/notarize-dmg.sh "dist/Exiter-$version-mac-universal.dmg"
+  scripts/notarize-dmg.sh "dist/Grim-$version-mac-universal.dmg"
 fi
 echo "done: $(ls dist | tr '\n' ' ')"

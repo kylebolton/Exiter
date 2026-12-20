@@ -13,12 +13,17 @@ body { padding: 0 clamp(18px, 5vw, 40px) 32px; }
   background: var(--background); -webkit-app-region: drag;
 }
 header { margin-block: 10px 20px; }
+.eyebrow {
+  display: inline-block; margin-bottom: 6px; font-size: 11px; font-weight: 650; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--muted-foreground);
+}
+header p { margin-top: 6px; }
 h1 { font-size: 28px; font-weight: 650; letter-spacing: -.045em; margin: 0; }
 p { margin: 2px 0 0; color: var(--muted-foreground); }
 nav {
   position: sticky; top: 44px; z-index: 2; display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
-  padding: 6px; margin-bottom: 22px; background: var(--background);
+  padding: 6px; margin-bottom: 22px; background: var(--popover);
   border: 1px solid var(--border); border-radius: 12px; box-shadow: 0 4px 12px #00000008;
 }
 nav a {
@@ -29,7 +34,7 @@ nav a {
 nav a:hover, nav a:focus-visible, nav a[aria-current] { color: var(--foreground); background: var(--muted); }
 section { scroll-margin-top: 132px; margin-bottom: 22px; }
 h2 { font-size: 14px; font-weight: 650; margin: 0 0 8px; }
-.rows { border: 1px solid var(--border); border-radius: 12px; }
+.rows { border: 1px solid var(--border); border-radius: 12px; background: var(--popover); }
 .row {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
   gap: 8px 14px; padding: 10px 14px; min-height: 50px;
@@ -72,7 +77,7 @@ button:active:not(:disabled) { transform: scale(.97); }
 :focus-visible, .switch input:focus-visible + i { outline: 2px solid var(--muted-foreground); outline-offset: 2px; }
 footer { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
 .btn {
-  border: 1px solid var(--border); background: var(--background); color: var(--foreground);
+  border: 1px solid var(--border); background: var(--popover); color: var(--foreground);
   font-weight: 550; padding: 6px 12px; border-radius: 8px;
 }
 .btn:hover { background: var(--muted); }
@@ -80,7 +85,7 @@ footer { display: flex; align-items: center; flex-wrap: wrap; justify-content: s
 .primary, .primary:hover { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
 dialog {
   max-width: min(360px, calc(100vw - 32px)); padding: 20px; border-radius: 12px;
-  border: 1px solid var(--border); background: var(--background); color: var(--foreground);
+  border: 1px solid var(--border); background: var(--popover); color: var(--foreground);
   box-shadow: var(--shadow-pop);
 }
 dialog[open] { animation: appear var(--ex-dur) var(--ex-ease); }
@@ -89,11 +94,17 @@ dialog::backdrop { background: #0006; }
 #status {
   position: fixed; z-index: 4; left: 50%; bottom: 18px; max-width: calc(100% - 32px);
   padding: 8px 14px; border: 1px solid var(--border); border-radius: 8px;
-  background: var(--background); box-shadow: var(--shadow-pop); font-size: 13px;
+  background: var(--popover); box-shadow: var(--shadow-pop); font-size: 13px;
   opacity: 0; transform: translate(-50%, 6px); pointer-events: none;
   transition: opacity var(--ex-dur-fast), transform var(--ex-dur-fast) var(--ex-ease);
 }
 #status[data-visible] { opacity: 1; transform: translate(-50%, 0); }
+/* Clean dark: selected controls lift up rather than sink, and the off switch knob stays visible */
+html[data-ex-theme="dark"] nav { box-shadow: none; }
+html[data-ex-theme="dark"] .seg button[aria-pressed="true"] { background: #2a2a2a; box-shadow: none; }
+html[data-ex-theme="dark"] .switch i::after { background: #8f8f8f; box-shadow: none; }
+html[data-ex-theme="dark"] .switch input:checked + i::after { background: var(--primary-foreground); }
+html[data-ex-theme="dark"] .swatch button { border-color: var(--popover); }
 @keyframes appear { from { opacity: 0; translate: 0 6px; } }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

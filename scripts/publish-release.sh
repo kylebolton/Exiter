@@ -6,15 +6,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-repo="kylebolton/Exiter"
+repo="alsh3la/Exiter"
 version="$(node -p "require('./package.json').version")"
 tag="v$version"
 notes="${1:?usage: scripts/publish-release.sh <notes-file>}"
 sparkle_account="exiter"
 
-mac_dmg="dist/Exiter-$version-mac-universal.dmg"
-mac_zip="dist/Exiter-$version-mac-universal.zip"
-files=("$mac_dmg" "$mac_zip" "dist/Exiter-$version-win-x64.exe" "dist/latest.yml" "dist/Exiter-$version-linux-x86_64.AppImage" "dist/latest-linux.yml" "dist/Exiter-$version-linux-amd64.deb")
+mac_dmg="dist/Grim-$version-mac-universal.dmg"
+mac_zip="dist/Grim-$version-mac-universal.zip"
+files=("$mac_dmg" "$mac_zip" "dist/Grim-$version-win-x64.exe" "dist/latest.yml" "dist/Grim-$version-linux-x86_64.AppImage" "dist/latest-linux.yml" "dist/Grim-$version-linux-amd64.deb")
 for file in "${files[@]}"; do
   [[ -f "$file" ]] || { echo "missing $file" >&2; exit 1; }
 done
@@ -40,8 +40,8 @@ npx electron-sparkle generate-appcast "$stage" \
   --embed-release-notes
 [[ -f "$stage/appcast.xml" ]] || { echo "appcast.xml was not generated" >&2; exit 1; }
 
-(cd dist && shasum -a 256 "$(basename "$mac_dmg")" "$(basename "$mac_zip")" "Exiter-$version-win-x64.exe" "Exiter-$version-linux-x86_64.AppImage" "Exiter-$version-linux-amd64.deb" > SHA256SUMS.txt)
+(cd dist && shasum -a 256 "$(basename "$mac_dmg")" "$(basename "$mac_zip")" "Grim-$version-win-x64.exe" "Grim-$version-linux-x86_64.AppImage" "Grim-$version-linux-amd64.deb" > SHA256SUMS.txt)
 
-gh release create "$tag" --repo "$repo" --title "Exiter $version" --notes-file "$notes" --latest \
+gh release create "$tag" --repo "$repo" --title "Grim $version" --notes-file "$notes" --latest \
   "${files[@]}" "$stage/appcast.xml" dist/SHA256SUMS.txt
 echo "published $tag"

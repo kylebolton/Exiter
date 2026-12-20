@@ -1,4 +1,4 @@
-/* Chat ships its controls in an open shadow root. Exiter's tokens inherit from the host. */
+/* Chat ships its controls in an open shadow root. Grim's tokens inherit from the host. */
 :host {
   --ex-chat-radius: var(--radius-input);
   --ex-chat-panel-radius: calc(var(--radius-input) + 4px);

@@ -1,12 +1,12 @@
 {
-  "name": "exiter",
-  "productName": "Exiter",
+  "name": "grim",
+  "productName": "Grim",
   "version": "0.4.5",
-  "description": "A sleek, reskinned desktop client for X",
+  "description": "Grim: a clean, dark desktop client for X",
   "main": "src/main.js",
-  "author": "Kyle Bolton <hello@kylebolton.me>",
+  "author": "alsh3la",
   "license": "MIT",
-  "homepage": "https://github.com/kylebolton/Exiter",
+  "homepage": "https://github.com/alsh3la/Exiter",
   "private": true,
   "scripts": {
     "start": "electron .",
@@ -20,18 +20,18 @@
     "test": "electron scripts/test-sidebar.js"
   },
   "build": {
-    "appId": "me.kylebolton.exiter",
+    "appId": "com.alsh3la.grim",
     "publish": {
       "provider": "github",
-      "owner": "kylebolton",
+      "owner": "alsh3la",
       "repo": "Exiter"
     },
-    "artifactName": "Exiter-${version}-${os}-${arch}.${ext}",
-    "productName": "Exiter",
+    "artifactName": "Grim-${version}-${os}-${arch}.${ext}",
+    "productName": "Grim",
     "protocols": [
       {
-        "name": "Exiter X Links",
-        "schemes": ["exiter"],
+        "name": "Grim X Links",
+        "schemes": ["grim"],
         "role": "Viewer"
       }
     ],
@@ -49,7 +49,6 @@
     "mac": {
       "category": "public.app-category.social-networking",
       "icon": "build/icon.icns",
-      "identity": "Kyle Bolton (PGQZ368DB6)",
       "hardenedRuntime": true,
       "gatekeeperAssess": false,
       "entitlements": "build/entitlements.mac.plist",
@@ -70,7 +69,7 @@
         }
       ],
       "extendInfo": {
-        "SUFeedURL": "https://github.com/kylebolton/Exiter/releases/latest/download/appcast.xml",
+        "SUFeedURL": "https://github.com/alsh3la/Exiter/releases/latest/download/appcast.xml",
         "SUPublicEDKey": "xysL+0LuWaFTI48ZU1SadoCzB5iijsn+IV4JTPJ5ouA=",
         "SUEnableAutomaticChecks": true
       }
@@ -89,7 +88,7 @@
     "linux": {
       "icon": "build/icon.png",
       "category": "Network",
-      "mimeTypes": ["x-scheme-handler/exiter"],
+      "mimeTypes": ["x-scheme-handler/grim"],
       "target": [
         {
           "target": "AppImage",
@@ -104,7 +103,7 @@
           ]
         }
       ],
-      "maintainer": "Kyle Bolton <hello@kylebolton.me>"
+      "maintainer": "alsh3la"
     },
     "afterPack": "electron-sparkle/electron-builder"
   },
@@ -120,6 +119,6 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kylebolton/Exiter.git"
+    "url": "git+https://github.com/alsh3la/Exiter.git"
   }
 }

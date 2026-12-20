@@ -31,10 +31,10 @@ async function start({ beforeQuit, automatic }) {
       eu.autoDownload = true;
       eu.autoInstallOnAppQuit = true;
       eu.on('error', (err) => { console.warn('[updater] electron-updater:', err && err.message); if (interactive) { interactive = false; dialog.showMessageBox({ type: 'error', message: "Couldn't check for updates", detail: 'Check your connection and try again.' }); } });
-      eu.on('update-not-available', () => { if (interactive) { interactive = false; dialog.showMessageBox({ type: 'info', message: "You're up to date", detail: `Exiter ${app.getVersion()} is the latest version.` }); } });
+      eu.on('update-not-available', () => { if (interactive) { interactive = false; dialog.showMessageBox({ type: 'info', message: "You're up to date", detail: `Grim ${app.getVersion()} is the latest version.` }); } });
       eu.on('update-downloaded', (info) => {
         interactive = false;
-        dialog.showMessageBox({ type: 'info', buttons: ['Restart now', 'Later'], defaultId: 0, cancelId: 1, message: `Exiter ${info.version} is ready`, detail: 'Restart to finish updating.' })
+        dialog.showMessageBox({ type: 'info', buttons: ['Restart now', 'Later'], defaultId: 0, cancelId: 1, message: `Grim ${info.version} is ready`, detail: 'Restart to finish updating.' })
           .then(({ response }) => { if (response === 0) { onBeforeQuit(); eu.quitAndInstall(); } });
       });
       engine = 'electron-updater';
@@ -80,7 +80,7 @@ function checkNow() {
       }
     }).catch(() => { interactive = false; });
   } else {
-    dialog.showMessageBox({ type: 'info', message: 'The updater is unavailable. Try reopening Exiter.' });
+    dialog.showMessageBox({ type: 'info', message: 'The updater is unavailable. Try reopening Grim.' });
   }
 }
 

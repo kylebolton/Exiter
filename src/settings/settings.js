@@ -8,7 +8,7 @@ const ACCENTS = { zinc: '#71717a', blue: '#2563eb', violet: '#7c3aed', rose: '#e
 let versionInfo;
 const GROUPS = [
   { title: 'Appearance', rows: [
-    { type: 'seg', key: 'theme', label: 'Theme', desc: 'Reloads the page when changed.', options: [['light', 'Light'], ['dark', 'Dark']] },
+    { type: 'seg', key: 'theme', label: 'Theme', desc: 'Clean dark is the default. Reloads the page when changed.', options: [['dark', 'Clean dark'], ['light', 'Light']] },
     { type: 'swatch', key: 'accent', label: 'Accent', desc: 'Post button and highlights.' },
     { type: 'range', key: 'radius', label: 'Corner radius', min: 0, max: 16, step: 1, unit: 'px' },
   ] },
@@ -37,7 +37,7 @@ const GROUPS = [
     { type: 'toggle', key: 'launchAtLogin', label: 'Launch at login' },
   ] },
   { title: 'Notifications', rows: [
-    { type: 'toggle', key: 'desktopNotifications', label: 'Desktop notifications', desc: 'Show a quiet alert for new X activity while Exiter is open in the background.' },
+    { type: 'toggle', key: 'desktopNotifications', label: 'Desktop notifications', desc: 'Show a quiet alert for new X activity while Grim is open in the background.' },
     { type: 'button', key: 'testNotification', label: 'Preview a notification', button: 'Send test',
       desc: 'Uses your system notification settings.', action: () => window.exiter.testNotification() },
   ] },
@@ -160,7 +160,7 @@ function render() {
     section.setAttribute('aria-labelledby', heading.id);
     const rows = el('div', { className: 'rows' });
     for (const row of group.rows) {
-      const desc = row.versionDesc ? 'Exiter ' + versionInfo.version
+      const desc = row.versionDesc ? 'Grim ' + versionInfo.version
         + (versionInfo.updatesEnabled ? '' : ' · Updates are off in development builds') : row.desc;
       rows.append(el('div', { className: 'row' },
         el('div', { className: 'label' },

@@ -3,7 +3,7 @@
 [role="menu"], [data-testid="Dropdown"], [data-testid="HoverCard"],
 [role="dialog"]:not([data-exiter-media-viewer], [data-modal-slot-surface]) > div,
 [role="dialog"][data-modal-slot-surface]:not([data-exiter-media-viewer]) {
-  background-color: var(--background) !important; border: 1px solid var(--border) !important; border-radius: var(--radius-lg) !important; box-shadow: var(--shadow-pop) !important; overflow: hidden;
+  background-color: var(--popover) !important; border: 1px solid var(--border) !important; border-radius: var(--radius-lg) !important; box-shadow: var(--shadow-pop) !important; overflow: hidden;
 }
 [role="menu"] [role="menuitem"], [data-testid="Dropdown"] [role="menuitem"] { border-radius: 6px !important; margin: 2px 4px; transition: background-color 0.1s ease; }
 [role="menu"] [role="menuitem"]:hover, [data-testid="Dropdown"] [role="menuitem"]:hover { background: var(--muted) !important; }
@@ -63,7 +63,7 @@ html[data-ex-theme="dark"] [data-testid="mask"] { background-color: rgba(0, 0, 0
 
 /* ---------- Confirmation sheets ("Save post?", discard, delete): same card, type scale and buttons as every other layer ---------- */
 [data-testid="confirmationSheetDialog"] {
-  border-radius: var(--radius-lg) !important; box-shadow: var(--shadow-pop) !important; background-color: var(--background) !important;
+  border-radius: var(--radius-lg) !important; box-shadow: var(--shadow-pop) !important; background-color: var(--popover) !important;
 }
 [data-testid="confirmationSheetDialog"] { border: 1px solid var(--border) !important; animation: ex-pop var(--ex-dur) var(--ex-ease); transform-origin: center; }
 [data-testid="confirmationSheetDialog"] h1, [data-testid="confirmationSheetDialog"] h1 span { color: var(--foreground) !important; font-size: 16px !important; font-weight: 600 !important; letter-spacing: -0.02em; line-height: 24px !important; }

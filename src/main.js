@@ -6,7 +6,7 @@ const updater = require('./updater');
 const { xLinkDestination, xLinkFromArguments } = require('./x-links');
 
 const DEFAULT_SETTINGS = {
-  theme: 'light', accent: 'zinc', radius: 8, fontSize: 15, density: 'comfortable',
+  theme: 'dark', accent: 'zinc', radius: 8, fontSize: 15, density: 'comfortable',
   feedWidth: 'fill', mediaMax: 620,
   fontFamily: 'geist', lineHeight: 'normal', uiZoom: 100, caps: 'names',
   hideAds: true, hideRightRail: true, hideSuggestions: true, hideFloating: true, hideLogo: true, hideMetrics: false,
@@ -18,6 +18,10 @@ const DEFAULT_SETTINGS = {
 };
 const store = new Store({ defaults: { bounds: { width: 1280, height: 900 }, settings: DEFAULT_SETTINGS } });
 const isMac = process.platform === 'darwin';
+// Window chrome colours, matched to tokens.css (Grim clean dark / light)
+const DARK_BG = '#0a0a0a';
+const LIGHT_BG = '#ffffff';
+const themeBg = () => (getSettings().theme === 'dark' ? DARK_BG : LIGHT_BG);
 
 function getSettings() {
   let saved = store.get('settings') || {};
@@ -98,8 +102,11 @@ async function saveSettings(next) {
     const update = themeUpdate.then(async () => {
       await applyThemeCookie();
       if (win && !win.isDestroyed()) {
-        win.setBackgroundColor(getSettings().theme === 'dark' ? '#09090b' : '#ffffff');
+        win.setBackgroundColor(themeBg());
         if (!isMac) win.setTitleBarOverlay(titleBarOverlay());
+      }
+      if (settingsWin && !settingsWin.isDestroyed()) settingsWin.setBackgroundColor(themeBg());
+      if (win && !win.isDestroyed()) {
         if (win.webContents.getURL().startsWith('file:')) showOffline();
         else win.webContents.reloadIgnoringCache();
       }
@@ -167,7 +174,7 @@ ipcMain.handle('exiter:toggle-pin', (event, account, pin) => {
 ipcMain.on('exiter:timing', (event, name, duration) => {
   if (!process.env.EXITER_PERF || !isMainXFrame(event)) return;
   if (['launch to timeline', 'navigation to content', 'palette to input'].includes(name) && Number.isFinite(duration)) {
-    console.log(`[Exiter timing] ${name}: ${Math.round(duration)} ms`);
+    console.log(`[Grim timing] ${name}: ${Math.round(duration)} ms`);
   }
 });
 
@@ -184,7 +191,7 @@ function showNotification({ test = false } = {}) {
   if (!Notification.isSupported()) return Promise.resolve('Desktop notifications are unavailable on this system.');
   return new Promise((resolve) => {
     const notification = new Notification({
-      title: 'Exiter',
+      title: 'Grim',
       body: test ? 'Desktop notifications are working.' : 'You have new activity on X.',
       icon: iconPath,
       silent: true,
@@ -200,14 +207,14 @@ function showNotification({ test = false } = {}) {
       if (activityNotification === notification) activityNotification = null;
       if (testNotification === notification) testNotification = null;
     };
-    const timeout = setTimeout(() => resolve('Check your system notification settings for Exiter.'), 4000);
+    const timeout = setTimeout(() => resolve('Check your system notification settings for Grim.'), 4000);
     const finish = (message) => { clearTimeout(timeout); resolve(message); };
     notification.once('close', clear);
     notification.once('click', test ? openSettings : openNotifications);
     notification.once('show', () => finish('Test notification sent.'));
     notification.once('failed', () => {
       clear();
-      finish('Couldn’t show a notification. Check your system settings for Exiter.');
+      finish('Couldn’t show a notification. Check your system settings for Grim.');
     });
     notification.show();
   });
@@ -225,7 +232,7 @@ ipcMain.handle('exiter:test-notification', (event) => {
 
 function titleBarOverlay() {
   const dark = getSettings().theme === 'dark';
-  return { color: dark ? '#09090b' : '#ffffff', symbolColor: dark ? '#fafafa' : '#18181b', height: 36 };
+  return { color: dark ? DARK_BG : LIGHT_BG, symbolColor: dark ? '#ededed' : '#18181b', height: 36 };
 }
 
 let retryURL = HOME;
@@ -245,8 +252,8 @@ function buildSettingsWindow() {
   settingsWin = new BrowserWindow({
     show: false,
     width: 680, height: 760, minWidth: 480, minHeight: 480,
-    title: 'Exiter Settings',
-    backgroundColor: getSettings().theme === 'dark' ? '#09090b' : '#ffffff',
+    title: 'Grim Customization',
+    backgroundColor: themeBg(),
     titleBarStyle: isMac ? 'hiddenInset' : 'default',
     trafficLightPosition: { x: 18, y: 18 },
     fullscreenable: false,
@@ -277,8 +284,8 @@ function createWindow(destination) {
     minWidth: 700,
     minHeight: 500,
     show: false,
-    backgroundColor: getSettings().theme === 'dark' ? '#09090b' : '#ffffff',
-    title: 'Exiter',
+    backgroundColor: themeBg(),
+    title: 'Grim',
     icon: iconPath,
     titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
     trafficLightPosition: { x: 12, y: 20 },
@@ -394,7 +401,7 @@ function newPost() {
 function trayMenu() {
   const st = getSettings();
   return Menu.buildFromTemplate([
-    { label: 'Show / Hide Exiter', accelerator: 'CmdOrCtrl+Shift+X', click: toggleWindow },
+    { label: 'Show / Hide Grim', accelerator: 'CmdOrCtrl+Shift+X', click: toggleWindow },
     { label: 'New Post', accelerator: 'CmdOrCtrl+Shift+N', click: newPost },
     { label: 'Home', click: () => {
       showWindow();
@@ -409,10 +416,10 @@ function trayMenu() {
       label: 'Hide Ads & Upsells', type: 'checkbox', checked: st.hideAds,
       click: (item) => saveSettings({ ...getSettings(), hideAds: item.checked }),
     },
-    { label: 'Settings…', accelerator: 'CmdOrCtrl+,', click: openSettings },
+    { label: 'Customize…', accelerator: 'CmdOrCtrl+,', click: openSettings },
     { label: 'Check for Updates…', click: () => updater.checkNow() },
     { type: 'separator' },
-    { label: 'Quit Exiter', role: 'quit' },
+    { label: 'Quit Grim', role: 'quit' },
   ]);
 }
 
@@ -422,7 +429,7 @@ function buildTray() {
   const img = nativeImage.createFromPath(path.join(__dirname, '..', 'assets', isMac ? 'trayTemplate.png' : 'icon.png'));
   if (isMac) img.setTemplateImage(true);
   tray = new Tray(isMac ? img : img.resize({ width: 18, height: 18 }));
-  tray.setToolTip('Exiter');
+  tray.setToolTip('Grim');
   tray.setContextMenu(trayMenu());
   tray.on('click', () => { if (!isMac) toggleWindow(); });
 }
@@ -435,10 +442,10 @@ function buildAppMenu() {
         { role: 'about' },
         { label: 'Check for Updates…', click: () => updater.checkNow() },
         { type: 'separator' },
-        { label: 'Settings…', accelerator: 'CmdOrCtrl+,', click: openSettings },
+        { label: 'Customize…', accelerator: 'CmdOrCtrl+,', click: openSettings },
         { type: 'separator' }, { role: 'hide' }, { role: 'hideOthers' }, { role: 'unhide' }, { type: 'separator' }, { role: 'quit' },
       ],
-    }] : [{ label: 'File', submenu: [{ label: 'Settings…', accelerator: 'CmdOrCtrl+,', click: openSettings }, { type: 'separator' }, { role: 'quit' }] }]),
+    }] : [{ label: 'File', submenu: [{ label: 'Customize…', accelerator: 'CmdOrCtrl+,', click: openSettings }, { type: 'separator' }, { role: 'quit' }] }]),
     { role: 'editMenu' },
     {
       label: 'View',
@@ -473,8 +480,8 @@ app.on('second-instance', (_event, args) => {
 
 app.whenReady().then(async () => {
   if (!primaryInstance) return;
-  if (app.isPackaged && process.platform === 'win32') app.setAsDefaultProtocolClient('exiter');
-  if (process.platform === 'win32') app.setAppUserModelId('me.kylebolton.exiter');
+  if (app.isPackaged && process.platform === 'win32') app.setAsDefaultProtocolClient('grim');
+  if (process.platform === 'win32') app.setAppUserModelId('com.alsh3la.grim');
   // Open connections to X's hosts before the first request needs them
   try { for (const h of ['https://x.com', 'https://api.x.com', 'https://pbs.twimg.com', 'https://abs.twimg.com', 'https://video.twimg.com']) session.fromPartition('persist:exiter').preconnect({ url: h, numSockets: 2 }); } catch {}
   if (isMac) app.dock.setIcon(path.join(__dirname, '..', 'assets', 'icon.png'));
