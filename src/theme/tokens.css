@@ -15,6 +15,7 @@
   --radius-lg: 12px;      /* popovers, dialogs, media, quote cards */
   --radius-input: var(--radius);  /* every text input: composer, reply, search (same value as buttons, so they always match) */
   --shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.12);
+  --popover: var(--background);  /* raised layers: menus, dialogs, hover cards (lifts slightly in dark) */
   --hover-tint: color-mix(in srgb, var(--muted) 55%, transparent);
 
   --sidebar-w: 220px;     /* labelled sidebar */
@@ -40,16 +41,22 @@
   --ex-font: var(--font-sans);
 }
 
+/* Grim clean dark: neutral near-black (no blue cast), soft white text, quiet hairlines.
+   Surfaces step up in small, even increments: background < popover < muted. */
 html[data-ex-theme="dark"] {
-  --background: #09090b;
-  --foreground: #fafafa;
-  --muted: #27272a;
-  --muted-foreground: #a1a1aa;
-  --border: #27272a;
-  --primary: #fafafa;
-  --primary-foreground: #18181b;
-  --ring: #a1a1aa;
-  --shadow-pop: 0 8px 30px rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --muted: #1c1c1c;
+  --muted-foreground: #8f8f8f;
+  --border: #232323;
+  --popover: #121212;
+  --primary: #ededed;
+  --primary-foreground: #0a0a0a;
+  --ring: #6b6b6b;
+  --destructive: #f43f5e;
+  --shadow-pop: 0 0 0 1px rgba(255, 255, 255, 0.03), 0 12px 32px rgba(0, 0, 0, 0.6);
+  --hover-tint: rgba(255, 255, 255, 0.035);
 }
 
 /* Font choice (Settings > Text) */

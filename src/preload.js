@@ -817,8 +817,8 @@ function applySettings(s) {
 
   // zinc follows the theme (near-black on light, near-white on dark); other accents are fixed colours
   const dark = s.theme === 'dark';
-  const primary = s.accent === 'zinc' ? (dark ? '#fafafa' : '#18181b') : ACCENTS[s.accent] || ACCENTS.zinc;
-  const onPrimary = s.accent === 'zinc' ? (dark ? '#18181b' : '#fafafa') : '#ffffff';
+  const primary = s.accent === 'zinc' ? (dark ? '#ededed' : '#18181b') : ACCENTS[s.accent] || ACCENTS.zinc;
+  const onPrimary = s.accent === 'zinc' ? (dark ? '#0a0a0a' : '#fafafa') : '#ffffff';
   let el = document.getElementById('exiter-vars');
   if (!el) { el = document.createElement('style'); el.id = 'exiter-vars'; (document.head || root).appendChild(el); }
   el.textContent = `:root[data-ex-theme]{--primary:${primary};--primary-foreground:${onPrimary};--radius:${s.radius}px;--radius-lg:${s.radius + 4}px;--ex-font-size:${s.fontSize}px;--media-max:${s.mediaMax}px;}`;
@@ -1051,7 +1051,7 @@ function buildCommands(query) {
     { group: 'Actions', label: 'Scroll to top', icon: 'arrowUp', run: scrollToTop },
     { group: 'Actions', label: 'Go back', icon: 'arrowLeft', hint: `${MOD}[`, run: () => history.back() },
     { group: 'Actions', label: 'Go forward', icon: 'arrowRight', hint: `${MOD}]`, run: () => history.forward() },
-    { group: 'Settings', label: 'Open settings', icon: 'sliders', hint: `${MOD},`, run: () => ipcRenderer.send('exiter:open-settings') },
+    { group: 'Settings', label: 'Open Grim Customization', icon: 'sliders', hint: `${MOD},`, run: () => ipcRenderer.send('exiter:open-settings') },
     { group: 'Settings', label: 'Check for updates', icon: 'refreshCw', run: () => ipcRenderer.send('exiter:check-updates') },
     { group: 'Settings', label: dark ? 'Switch to light theme' : 'Switch to dark theme', icon: dark ? 'sun' : 'moon', run: () => patch({ theme: dark ? 'light' : 'dark' }) },
     { group: 'Settings', label: current?.hideMetrics ? 'Show counts' : 'Hide counts', icon: 'chart', run: () => patch({ hideMetrics: !current?.hideMetrics }, current?.hideMetrics ? 'Engagement counts shown.' : 'Engagement counts hidden.') },

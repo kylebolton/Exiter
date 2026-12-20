@@ -5,7 +5,7 @@ function xLinkDestination(value) {
   let url;
   try {
     url = new URL(value);
-    if (url.protocol === 'exiter:') {
+    if (url.protocol === 'grim:') {
       if (url.host !== 'open' || (url.pathname && url.pathname !== '/') || url.hash || url.username || url.password) return null;
       const targets = url.searchParams.getAll('url');
       if (targets.length !== 1) return null;
@@ -23,7 +23,7 @@ function xLinkDestination(value) {
 
 function xLinkFromArguments(args) {
   for (const arg of [...args].reverse()) {
-    if (!arg.startsWith('exiter:')) continue;
+    if (!arg.startsWith('grim:')) continue;
     const destination = xLinkDestination(arg);
     if (destination) return destination;
   }

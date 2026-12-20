@@ -1,5 +1,5 @@
 /* Loading states: X's static splash (#placeholder) is a full-screen black layer with a white X, and <body> is black until X's script sets its
-   theme, so every launch and reload flashed black inside an otherwise light UI. Paint both with our tokens and show the Exiter mark instead. */
+   theme, so every launch and reload flashed black inside an otherwise light UI. Paint both with our tokens and show the app mark instead. */
 html, body { background-color: var(--background) !important; }
 #placeholder { background: var(--background) !important; }
 #placeholder > svg { display: none !important; }
