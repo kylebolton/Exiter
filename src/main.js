@@ -7,8 +7,8 @@ const { xLinkDestination, xLinkFromArguments } = require('./x-links');
 
 const DEFAULT_SETTINGS = {
   theme: 'light', accent: 'zinc', radius: 8, fontSize: 15, density: 'comfortable',
-  feedWidth: 'fill', mediaMax: 620,
-  fontFamily: 'geist', lineHeight: 'normal', uiZoom: 100, caps: 'names',
+  feedWidth: 'medium', mediaMax: 620,
+  fontFamily: 'geist', lineHeight: 'normal', uiZoom: 100, caps: 'off',
   hideAds: true, hideRightRail: true, hideSuggestions: true, hideFloating: true, hideLogo: true, hideMetrics: false,
   launchAtLogin: false, autoUpdate: true, desktopNotifications: false,
   nav: {

@@ -4,6 +4,15 @@ const { readFileSync } = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 
+function contrast(a, b) {
+  const luminance = color => color.match(/\d+/g).slice(0, 3).reduce((sum, channel, i) => {
+    const c = Number(channel) / 255;
+    return sum + [0.2126, 0.7152, 0.0722][i] * (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  }, 0.05);
+  const ratio = luminance(a) / luminance(b);
+  return Math.max(ratio, 1 / ratio);
+}
+
 app.whenReady().then(async () => {
   const settings = {
     theme: 'light', accent: 'zinc', radius: 8, fontSize: 15, density: 'comfortable',
@@ -415,6 +424,18 @@ app.whenReady().then(async () => {
     await prefs('new Promise(resolve => setTimeout(resolve, 150))');
     const groups = await prefs(`[...document.querySelectorAll('#sections a')].map(a => a.hash)`);
     assert.deepEqual(groups, ['#appearance', '#text', '#layout', '#content', '#sidebar', '#app', '#notifications', '#updates']);
+    const currentGroup = () => prefs(`document.querySelector('#sections [aria-current]')?.hash`);
+    assert.equal(await currentGroup(), '#appearance');
+    const colors = await prefs(`(() => {
+      const button = document.querySelector('.seg button[aria-pressed="false"]');
+      return [getComputedStyle(button).color, getComputedStyle(button.parentElement).backgroundColor];
+    })()`);
+    assert.ok(contrast(...colors) >= 4.5, colors.join(' on '));
+    for (const group of ['#sidebar', '#updates', '#appearance']) {
+      await prefs(`document.querySelector('${group}').scrollIntoView({behavior: 'instant'});
+        new Promise(resolve => setTimeout(resolve, 100))`);
+      assert.equal(await currentGroup(), group);
+    }
     for (const group of groups) {
       await prefs(`document.querySelector('a[href="${group}"]').click(); new Promise(resolve => setTimeout(resolve, 30))`);
       assert.equal(await prefs('location.hash'), group);
@@ -495,6 +516,26 @@ app.whenReady().then(async () => {
         bodyText: '17px', name: 'uppercase', border: 'rgb(39, 39, 42)', ad: 'none', ordinary: 'block', refresh: true,
         icon: 'heart', iconWidth: 16, count: 'none' }, `new X layout at ${width}px`);
     }
+    await evaluate(`document.documentElement.dataset.exFeed = 'medium';
+      document.documentElement.dataset.exCaps = 'off';`);
+    assert.deepEqual(await evaluate(`(() => {
+      const feed = document.querySelector('main').getBoundingClientRect();
+      return [feed.width, feed.left, getComputedStyle(document.querySelector('.x-middot-group .text-primary')).fontSize,
+        getComputedStyle(document.querySelector('nav a[href="/home"]'), '::before').height];
+    })()`), [760, 274, '14px', '16px']);
+    for (const theme of ['light', 'dark']) {
+      for (const accent of ['zinc', 'blue', 'violet', 'rose', 'green', 'orange']) {
+        win.webContents.send('exiter:settings', { ...settings, accent, theme });
+        await settle();
+        const pair = await evaluate(`(() => {
+          const style = getComputedStyle(document.querySelector('#sidebar-compose-post'));
+          return [style.color, style.backgroundColor];
+        })()`);
+        assert.ok(contrast(...pair) >= 4.5, theme + ' ' + accent + ' ' + pair.join(' on '));
+      }
+    }
+    win.webContents.send('exiter:settings', settings);
+    await settle();
     await evaluate(`document.documentElement.dataset.exFeed = 'narrow';
       document.querySelector('[data-engagement-action="like"] button').setAttribute('aria-pressed', 'true');
       document.querySelector('[data-href="/reader/status/2"] .x-middot-group + div').replaceChildren();`);

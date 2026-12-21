@@ -3,7 +3,7 @@ const NAV = [
   ['bookmarks', 'Bookmarks'], ['lists', 'Lists'], ['communities', 'Communities'], ['calls', 'Calls'], ['history', 'History'],
   ['articles', 'Articles'], ['creator', 'Creator Studio'], ['jobs', 'Jobs'], ['premium', 'Premium'], ['grok', 'Grok'],
 ];
-const ACCENTS = { zinc: '#71717a', blue: '#2563eb', violet: '#7c3aed', rose: '#e11d48', green: '#16a34a', orange: '#ea580c' };
+const ACCENTS = { zinc: '#71717a', blue: '#2563eb', violet: '#7c3aed', rose: '#e11d48', green: '#15803d', orange: '#c2410c' };
 
 let versionInfo;
 const GROUPS = [
@@ -17,7 +17,7 @@ const GROUPS = [
     { type: 'range', key: 'fontSize', label: 'Post text size', desc: 'Applies to posts and quoted posts.', min: 13, max: 22, step: 1, unit: 'px' },
     { type: 'seg', key: 'lineHeight', label: 'Line spacing', options: [['tight', 'Tight'], ['normal', 'Normal'], ['relaxed', 'Relaxed']] },
     { type: 'range', key: 'uiZoom', label: 'Interface zoom', desc: 'Scales the whole app.', min: 80, max: 130, step: 5, unit: '%' },
-    { type: 'seg', key: 'caps', label: 'CAPITALISE usernames', desc: 'On posts in the feed.', options: [['off', 'Off'], ['names', 'Names'], ['all', 'Names + @handles']] },
+    { type: 'seg', key: 'caps', label: 'Uppercase names', desc: 'On posts in the feed.', options: [['off', 'Off'], ['names', 'Names'], ['all', 'Names + @handles']] },
   ] },
   { title: 'Layout', rows: [
     { type: 'seg', key: 'feedWidth', label: 'Feed width', options: [['fill', 'Fill'], ['medium', 'Medium'], ['narrow', 'Narrow']] },
@@ -175,13 +175,21 @@ function render() {
   document.getElementById('shortcuts').textContent = isMac ? '⌘⇧X Show or hide · ⌘⇧N New post'
     : 'Ctrl+Shift+X Show or hide · Ctrl+Shift+N New post';
   reset.disabled = false;
+  const sections = [...root.querySelectorAll('section')];
+  let current;
   const syncNavigation = () => {
-    for (const link of navigation.children) {
-      if (link.hash === location.hash) link.setAttribute('aria-current', 'location');
-      else link.removeAttribute('aria-current');
-    }
+    const threshold = navigation.getBoundingClientRect().bottom + 18;
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1;
+    const visible = atEnd ? sections.at(-1) :
+      sections.findLast(section => section.getBoundingClientRect().top <= threshold) || sections[0];
+    const link = navigation.querySelector('a[href="#' + visible.id + '"]');
+    if (current === link) return;
+    current?.removeAttribute('aria-current');
+    link.setAttribute('aria-current', 'location');
+    current = link;
   };
-  window.addEventListener('hashchange', syncNavigation);
+  window.addEventListener('scroll', syncNavigation, { passive: true });
+  window.addEventListener('resize', syncNavigation);
   syncNavigation();
 }
 

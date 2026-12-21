@@ -786,7 +786,7 @@ function markPostActionChanges(articles) {
 }
 
 /* ---------- Settings: reflect the user's choices as <html> attributes (read by hide.css/theme.css) and CSS variables ---------- */
-const ACCENTS = { zinc: '#18181b', blue: '#2563eb', violet: '#7c3aed', rose: '#e11d48', green: '#16a34a', orange: '#ea580c' };
+const ACCENTS = { zinc: '#18181b', blue: '#2563eb', violet: '#7c3aed', rose: '#e11d48', green: '#15803d', orange: '#c2410c' };
 let current = null;
 
 function applySettings(s) {

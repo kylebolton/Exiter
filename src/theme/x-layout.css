@@ -36,6 +36,11 @@ main:where(div:has(> div > [data-rail-overflow]) + div > *) {
 }
 html[data-ex-feed="medium"] main:where(div:has(> div > [data-rail-overflow]) + div > *) { max-width: 760px !important; }
 html[data-ex-feed="narrow"] main:where(div:has(> div > [data-rail-overflow]) + div > *) { max-width: 600px !important; }
+html:is([data-ex-feed="medium"], [data-ex-feed="narrow"]) main:where(div:has(> div > [data-rail-overflow]) + div > *) {
+  width: 100% !important;
+  margin-inline: auto !important;
+  box-sizing: border-box;
+}
 main [id^="urt:"] { max-width: none !important; }
 
 [data-rail-overflow] nav { align-items: center; gap: 14px; padding: 0 !important; }
@@ -49,9 +54,16 @@ main [id^="urt:"] { max-width: none !important; }
 }
 [data-rail-overflow] nav > :is(a, button) > span:first-child { padding: 0 !important; }
 [data-rail-overflow] nav > :is(a, button) svg { width: 20px !important; height: 20px !important; }
-[data-rail-overflow] nav > :is(a, button):is(:hover, :focus-visible, [data-status="active"]) > span:first-child {
+[data-rail-overflow] nav > :is(a, button):is(:hover, :focus-visible, [data-status="active"], [aria-current="page"]) > span:first-child {
   background: var(--muted) !important;
   color: var(--foreground) !important;
+}
+[data-rail-overflow] nav > :is(a, button):is([data-status="active"], [aria-current="page"]) {
+  position: relative;
+}
+[data-rail-overflow] nav > :is(a, button):is([data-status="active"], [aria-current="page"])::before {
+  content: ""; position: absolute; inset: calc(50% - 8px) auto auto -6px;
+  width: 2px; height: 16px; border-radius: 2px; background: var(--primary); pointer-events: none;
 }
 html[data-ex-density="compact"] [data-rail-overflow] nav > :is(a, button),
 html[data-ex-density="compact"] [data-rail-overflow] nav > :is(a, button) > span:first-child {
